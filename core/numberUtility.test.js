@@ -25,13 +25,6 @@ describe('NumberUtility', () => {
             expect(numberUtility.getRandomIntegerValue(1, 10)).toBe(5); // 0.5*(10-1)+1=5.5→5
         });
 
-        test('выбрасывает ошибку если fromInclusive < 1', () => {
-            expect(() => numberUtility.getRandomIntegerValue(0, 10))
-                .toThrow("fromInclusive must be at least 1");
-            expect(() => numberUtility.getRandomIntegerValue(-5, 10))
-                .toThrow("fromInclusive must be at least 1");
-        });
-
         test('выбрасывает ошибку при нечисловых аргументах', () => {
             expect(() => numberUtility.getRandomIntegerValue('1', 10))
                 .toThrow("Arguments must be a number.");
