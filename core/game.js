@@ -1,16 +1,9 @@
-import {NumberUtility} from "./numberUtility.js";
 import {Position} from "./Position.js";
 import {Google} from "./Google.js";
 import {Player} from "./Player.js";
 import {Settings} from "./Settings.js";
 import {GameStatuses} from "./game-statuses.js";
-
-const directions = {
-    UP: 'UP',
-    DOWN: 'DOWN',
-    LEFT: 'LEFT',
-    RIGHT: 'RIGHT',
-}
+import {directions} from "./moveDirections.js";
 
 export class Game {
     #status
@@ -19,9 +12,9 @@ export class Game {
     #google
     #player1
     #player2
-    #intervalId
+    #googleSetIntervalId
 
-    constructor() {
+    constructor(numberUtility) {
         this.#status = GameStatuses.SETTINGS
         this.#settings = new Settings({
             gridSettings: {
@@ -29,12 +22,22 @@ export class Game {
                 rowsCount: 5
             },
             googleSettings: {
-                googleJumpInterval: 1000,
+                googleJumpInterval: 3000,
                 googleWinPoints: 5
             }
         })
-        this.#numberUtility = new NumberUtility();
+        this.#numberUtility = numberUtility;
         this.winner = null
+    }
+
+    #observers = []
+
+    subscribe(observerFuncton) {
+        this.#observers.push(observerFuncton)
+    }
+
+    #notify() {
+        this.#observers.forEach(observer => observer())
     }
 
     start() {
@@ -42,11 +45,16 @@ export class Game {
             throw new Error('Game must be Settings before Start')
         }
         this.#status = GameStatuses.IN_PROGRESS
+        this.#notify()
 
         this.createUnits()
-        this.#intervalId = setInterval(() => {
+        /*this.#googleSetIntervalId = setInterval(() => {
             this.makeGoogleJump()
-        }, this.#settings.googleSettings.googleJumpInterval)
+
+            this.#notify()
+        }, this.#settings.googleSettings.googleJumpInterval)*/
+        this.#runGoogleJumpInterval()
+        this.#notify()
     }
 
     getRandomPosition(coordinates) {
@@ -65,15 +73,22 @@ export class Game {
         this.#google = new Google(this.getRandomPosition([this.#player1.position, this.#player2.position]))
     }
 
-    makeGoogleJump() {
+    makeGoogleJump() {      //google сразу меняет позицию
         this.#google.position = this.getRandomPosition([this.#google.position, this.#player1.position, this.#player2.position])
-        this.#google.points = this.#google.points + 1
-        if (this.#google.points >= this.#settings.googleSettings.googleWinPoints) {
+        //this.#google.points = this.#google.points + 1//TODO не работает подсчет баллов, у google считает всегда и позиция не меняется сразу, как его словили
+       /* if (this.#google.points >= this.#settings.googleSettings.googleWinPoints) {
             this.stop()
-        }
+        }*/
     }
 
-    move({playerNumber, direction}) {
+    #runGoogleJumpInterval() {  //планируем следующее изменение позиции google
+        this.#googleSetIntervalId = setInterval(() => {
+            this.makeGoogleJump();
+            this.#notify()
+        }, this.#settings.googleSettings.googleJumpInterval);
+    }
+
+    movePlayer({playerNumber, direction}) {
         let anotherPlayerNumber = (playerNumber === 1) ? 2 : 1 // номер игрока-оппонента
 
         let newPosition = new Position({
@@ -111,26 +126,35 @@ export class Game {
 
         this['player' + playerNumber].position = newPosition
 
-        if (this['player' + playerNumber].position.equals(this.#google.position)) {
-            this['player' + playerNumber].points++
+        if (this['player' + playerNumber].position.equals(this.#google.position)) { //если игрок поймал гугла
+            this['player' + playerNumber].points++                                  //увеличиваем ему очки
+            this.makeGoogleJump()                                                   //google меняет позицию
+            clearInterval(this.#googleSetIntervalId)                                //очищаем предыдущ интервал
+            this.#runGoogleJumpInterval()                                           //планируем следующее изменение позиции google
         }
 
         if (this['player' + playerNumber].points >= this.#settings.googleSettings.googleWinPoints) {
             this.winner = 'player' + playerNumber
             this.stop()
         }
+        this.#notify()
     }
 
     stop() {
         this.#status = GameStatuses.WIN
-        clearInterval(this.#intervalId);
+        clearInterval(this.#googleSetIntervalId);
+        this.#notify()
+        console.log('player1 ', this.player1.points)
+        console.log('player2 ',this.player2.points)
+        console.log('google ',this.google.points)
     }
 
-    resume(){
+    resume() {
         this.#status = GameStatuses.SETTINGS
         this.#google.points = 0
         this.#player1.points = 0
         this.#player2.points = 0
+        this.#notify()
     }
 
     get status() {

@@ -2,21 +2,25 @@ import {Game} from "./game";
 import {GameStatuses} from "./game-statuses";
 import {Settings} from "./Settings.js";
 import {Position} from "./Position.js";
+import {NumberUtility} from "./numberUtility.js";
 
 describe('Game', () => {
     it('should be created and return status SETTING', () => {
-        const game = new Game();
+        const numberUtility = new NumberUtility()
+        const game = new Game(numberUtility);
         expect(game.status).toBe(GameStatuses.SETTINGS);
     });
 
     it('should be created and return status SETTING', async () => {
-        const game = new Game();
+        const numberUtility = new NumberUtility()
+        const game = new Game(numberUtility);
         await game.start()
         expect(game.status).toBe(GameStatuses.IN_PROGRESS);
     });
 
     it('google_should_be_in_the_Grid_after_start', async () => {
-        const game = new Game();
+        const numberUtility = new NumberUtility()
+        const game = new Game(numberUtility);
         await game.start();
 
         expect(game.googlePosition.x).toBeLessThan(game.settings.gridSettings.columnsCount);
@@ -30,7 +34,8 @@ describe('Game.makeGoogleJump()', () => {
     let game;
 
     beforeEach(() => {
-        game = new Game();
+        const numberUtility = new NumberUtility()
+        game = new Game(numberUtility);
         game.start(); // Инициализируем игру перед каждым тестом
     });
 
@@ -94,7 +99,8 @@ describe('createUnits', () => {
     let game;
 
     beforeEach(() => {
-        game = new Game();
+        const numberUtility = new NumberUtility()
+        game = new Game(numberUtility);
         game.settings = new Settings({
             gridSettings: {
                 columnsCount: 3,
@@ -142,7 +148,7 @@ describe('createUnits', () => {
         //[][][]
         //[][][x]
 
-        game.move({playerNumber: 1, direction: 'UP'})
+        game.movePlayer({playerNumber: 1, direction: 'UP'})
         //[][][]
         //[][][x]
         //[][][]
@@ -150,7 +156,7 @@ describe('createUnits', () => {
         expect(game.player1.position.x).toBe(2);
         expect(game.player1.position.y).toBe(1);
 
-        game.move({playerNumber: 1, direction: 'UP'})
+        game.movePlayer({playerNumber: 1, direction: 'UP'})
         //[][][x]
         //[][][]
         //[][][]
@@ -158,7 +164,7 @@ describe('createUnits', () => {
         expect(game.player1.position.x).toBe(2);
         expect(game.player1.position.y).toBe(0);
 
-        game.move({playerNumber: 1, direction: 'UP'})
+        game.movePlayer({playerNumber: 1, direction: 'UP'})
         //[][][x]
         //[][][]
         //[][][]
@@ -166,7 +172,7 @@ describe('createUnits', () => {
         expect(game.player1.position.x).toBe(2);
         expect(game.player1.position.y).toBe(0);
 
-        game.move({playerNumber: 1, direction: 'DOWN'})
+        game.movePlayer({playerNumber: 1, direction: 'DOWN'})
         //[][][]
         //[][][x]
         //[][][]
@@ -174,7 +180,7 @@ describe('createUnits', () => {
         expect(game.player1.position.x).toBe(2);
         expect(game.player1.position.y).toBe(1);
 
-        game.move({playerNumber: 1, direction: 'DOWN'})
+        game.movePlayer({playerNumber: 1, direction: 'DOWN'})
         //[][][]
         //[][][]
         //[][][x]
@@ -182,7 +188,7 @@ describe('createUnits', () => {
         expect(game.player1.position.x).toBe(2);
         expect(game.player1.position.y).toBe(2);
 
-        game.move({playerNumber: 1, direction: 'DOWN'})
+        game.movePlayer({playerNumber: 1, direction: 'DOWN'})
         //[][][]
         //[][][]
         //[][][x]
@@ -190,7 +196,7 @@ describe('createUnits', () => {
         expect(game.player1.position.x).toBe(2);
         expect(game.player1.position.y).toBe(2);
 
-        game.move({playerNumber: 1, direction: 'LEFT'})
+        game.movePlayer({playerNumber: 1, direction: 'LEFT'})
         //[][][]
         //[][][]
         //[][x][]
@@ -198,7 +204,7 @@ describe('createUnits', () => {
         expect(game.player1.position.x).toBe(1);
         expect(game.player1.position.y).toBe(2);
 
-        game.move({playerNumber: 1, direction: 'LEFT'})
+        game.movePlayer({playerNumber: 1, direction: 'LEFT'})
         //[][][]
         //[][][]
         //[x][][]
@@ -206,7 +212,7 @@ describe('createUnits', () => {
         expect(game.player1.position.x).toBe(0);
         expect(game.player1.position.y).toBe(2);
 
-        game.move({playerNumber: 1, direction: 'LEFT'})
+        game.movePlayer({playerNumber: 1, direction: 'LEFT'})
         //[][][]
         //[][][]
         //[x][][]
@@ -214,7 +220,7 @@ describe('createUnits', () => {
         expect(game.player1.position.x).toBe(0);
         expect(game.player1.position.y).toBe(2);
 
-        game.move({playerNumber: 1, direction: 'RIGHT'})
+        game.movePlayer({playerNumber: 1, direction: 'RIGHT'})
         //[][][]
         //[][][]
         //[][x][]
@@ -222,7 +228,7 @@ describe('createUnits', () => {
         expect(game.player1.position.x).toBe(1);
         expect(game.player1.position.y).toBe(2);
 
-        game.move({playerNumber: 1, direction: 'RIGHT'})
+        game.movePlayer({playerNumber: 1, direction: 'RIGHT'})
         //[][][]
         //[][][]
         //[][][x]
@@ -230,7 +236,7 @@ describe('createUnits', () => {
         expect(game.player1.position.x).toBe(2);
         expect(game.player1.position.y).toBe(2);
 
-        game.move({playerNumber: 1, direction: 'RIGHT'})
+        game.movePlayer({playerNumber: 1, direction: 'RIGHT'})
         //[][][]
         //[][][]
         //[][][x]
@@ -245,63 +251,63 @@ describe('createUnits', () => {
         // [][][]
         // [][x][]
         // [][][]
-        game.move({ playerNumber: 2, direction: 'UP' })
+        game.movePlayer({ playerNumber: 2, direction: 'UP' })
         // [][x][]
         // [][][]
         // [][][]
         expect(game.player2.position.x).toBe(1);
         expect(game.player2.position.y).toBe(0);
 
-        game.move({ playerNumber: 2, direction: 'UP' })
+        game.movePlayer({ playerNumber: 2, direction: 'UP' })
         // [][x][]
         // [][][]
         // [][][]
         expect(game.player2.position.x).toBe(1);
         expect(game.player2.position.y).toBe(0);
 
-        game.move({ playerNumber: 2, direction: 'DOWN' })
+        game.movePlayer({ playerNumber: 2, direction: 'DOWN' })
         // [][][]
         // [][x][]
         // [][][]
         expect(game.player2.position.x).toBe(1);
         expect(game.player2.position.y).toBe(1);
 
-        game.move({ playerNumber: 2, direction: 'DOWN' })
+        game.movePlayer({ playerNumber: 2, direction: 'DOWN' })
         // [][][]
         // [][][]
         // [][x][]
         expect(game.player2.position.x).toBe(1);
         expect(game.player2.position.y).toBe(2);
 
-        game.move({ playerNumber: 2, direction: 'DOWN' })
+        game.movePlayer({ playerNumber: 2, direction: 'DOWN' })
         // [][][]
         // [][][]
         // [][x][]
         expect(game.player2.position.x).toBe(1);
         expect(game.player2.position.y).toBe(2);
 
-        game.move({ playerNumber: 2, direction: 'LEFT' })
+        game.movePlayer({ playerNumber: 2, direction: 'LEFT' })
         // [][][]
         // [][][]
         // [x][][]
         expect(game.player2.position.x).toBe(0);
         expect(game.player2.position.y).toBe(2);
 
-        game.move({ playerNumber: 2, direction: 'LEFT' })
+        game.movePlayer({ playerNumber: 2, direction: 'LEFT' })
         // [][][]
         // [][][]
         // [x][][]
         expect(game.player2.position.x).toBe(0);
         expect(game.player2.position.y).toBe(2);
 
-        game.move({ playerNumber: 2, direction: 'RIGHT' })
+        game.movePlayer({ playerNumber: 2, direction: 'RIGHT' })
         // [][][]
         // [][][]
         // [][x][]
         expect(game.player2.position.x).toBe(1);
         expect(game.player2.position.y).toBe(2);
 
-        game.move({ playerNumber: 2, direction: 'RIGHT' })
+        game.movePlayer({ playerNumber: 2, direction: 'RIGHT' })
         // [][][]
         // [][][]
         // [][x][Y]
@@ -316,7 +322,8 @@ describe('Game.move()', () => {
     let game;
 
     beforeEach(() => {
-        game = new Game();
+        const numberUtility = new NumberUtility()
+        game = new Game(numberUtility);
         game.settings = new Settings({
             gridSettings: {
                 columnsCount: 3,
@@ -353,12 +360,12 @@ describe('Game.move()', () => {
             expect(game.player1.position.y).toBe(2);
 
             // Попытка движения за правую границу
-            game.move({playerNumber: 1, direction: 'RIGHT'});
+            game.movePlayer({playerNumber: 1, direction: 'RIGHT'});
             expect(game.player1.position.x).toBe(2);
             expect(game.player1.position.y).toBe(2);
 
             // Попытка движения за нижнюю границу
-            game.move({playerNumber: 1, direction: 'DOWN'});
+            game.movePlayer({playerNumber: 1, direction: 'DOWN'});
             expect(game.player1.position.x).toBe(2);
             expect(game.player1.position.y).toBe(2);
 
@@ -367,12 +374,12 @@ describe('Game.move()', () => {
             expect(game.player2.position.y).toBe(0);
 
             // Попытка движения за левую границу
-            game.move({playerNumber: 2, direction: 'LEFT'});
+            game.movePlayer({playerNumber: 2, direction: 'LEFT'});
             expect(game.player2.position.x).toBe(0);
             expect(game.player2.position.y).toBe(0);
 
             // Попытка движения за верхнюю границу
-            game.move({playerNumber: 2, direction: 'UP'});
+            game.movePlayer({playerNumber: 2, direction: 'UP'});
             expect(game.player2.position.x).toBe(0);
             expect(game.player2.position.y).toBe(0);
         });
@@ -382,15 +389,15 @@ describe('Game.move()', () => {
         it('should not allow players to occupy same position', () => {
             // Player1 в (2,2), Player2 в (0,0)
             // Двигаем Player2 к Player1
-            game.move({playerNumber: 2, direction: 'RIGHT'}); // (1,0)
-            game.move({playerNumber: 2, direction: 'RIGHT'}); // (2,0)
-            game.move({playerNumber: 2, direction: 'DOWN'});  // (2,1)
+            game.movePlayer({playerNumber: 2, direction: 'RIGHT'}); // (1,0)
+            game.movePlayer({playerNumber: 2, direction: 'RIGHT'}); // (2,0)
+            game.movePlayer({playerNumber: 2, direction: 'DOWN'});  // (2,1)
             
             expect(game.player2.position.x).toBe(2);
             expect(game.player2.position.y).toBe(1);
 
             // Попытка занять позицию Player1 (2,2)
-            game.move({playerNumber: 2, direction: 'DOWN'});
+            game.movePlayer({playerNumber: 2, direction: 'DOWN'});
             expect(game.player2.position.x).toBe(2);
             expect(game.player2.position.y).toBe(1); // Позиция не изменилась
 
@@ -410,8 +417,8 @@ describe('Game.move()', () => {
             expect(game.player1.points).toBe(0);
 
             // Двигаем Player1 к Google
-            game.move({playerNumber: 1, direction: 'LEFT'}); // (1,2)
-            game.move({playerNumber: 1, direction: 'UP'});   // (1,1) - позиция Google
+            game.movePlayer({playerNumber: 1, direction: 'LEFT'}); // (1,2)
+            game.movePlayer({playerNumber: 1, direction: 'UP'});   // (1,1) - позиция Google
 
             // Проверяем, что очки увеличились
             expect(game.player1.points).toBe(1);
@@ -424,8 +431,8 @@ describe('Game.move()', () => {
             expect(game.status).toBe(GameStatuses.IN_PROGRESS);
 
             // Двигаем Player1 к Google
-            game.move({playerNumber: 1, direction: 'LEFT'}); // (1,2)
-            game.move({playerNumber: 1, direction: 'UP'});   // (1,1) - позиция Google
+            game.movePlayer({playerNumber: 1, direction: 'LEFT'}); // (1,2)
+            game.movePlayer({playerNumber: 1, direction: 'UP'});   // (1,1) - позиция Google
 
             // Игра должна остановиться
             expect(game.status).toBe(GameStatuses.WIN);
@@ -439,22 +446,22 @@ describe('Game.move()', () => {
             expect(game.player2.position.y).toBe(0);
 
             // Движение вправо
-            game.move({playerNumber: 2, direction: 'RIGHT'});
+            game.movePlayer({playerNumber: 2, direction: 'RIGHT'});
             expect(game.player2.position.x).toBe(1);
             expect(game.player2.position.y).toBe(0);
 
             // Движение вниз
-            game.move({playerNumber: 2, direction: 'DOWN'});
+            game.movePlayer({playerNumber: 2, direction: 'DOWN'});
             expect(game.player2.position.x).toBe(1);
             expect(game.player2.position.y).toBe(1);
 
             // Движение влево
-            game.move({playerNumber: 2, direction: 'LEFT'});
+            game.movePlayer({playerNumber: 2, direction: 'LEFT'});
             expect(game.player2.position.x).toBe(0);
             expect(game.player2.position.y).toBe(1);
 
             // Движение вверх
-            game.move({playerNumber: 2, direction: 'UP'});
+            game.movePlayer({playerNumber: 2, direction: 'UP'});
             expect(game.player2.position.x).toBe(0);
             expect(game.player2.position.y).toBe(0);
         });
