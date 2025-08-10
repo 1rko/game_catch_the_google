@@ -13,6 +13,8 @@ export class Game {
     #player1
     #player2
     #googleSetIntervalId
+    #observers = []
+    #isGoogleRunAway = true
 
     constructor(numberUtility) {
         this.#status = GameStatuses.SETTINGS
@@ -22,15 +24,13 @@ export class Game {
                 rowsCount: 5
             },
             googleSettings: {
-                googleJumpInterval: 3000,
+                googleJumpInterval: 1000,
                 googleWinPoints: 5
             }
         })
         this.#numberUtility = numberUtility;
         this.winner = null
     }
-
-    #observers = []
 
     subscribe(observerFuncton) {
         this.#observers.push(observerFuncton)
@@ -41,6 +41,7 @@ export class Game {
     }
 
     start() {
+        debugger
         if (this.#status !== GameStatuses.SETTINGS) {
             throw new Error('Game must be Settings before Start')
         }
@@ -48,11 +49,6 @@ export class Game {
         this.#notify()
 
         this.createUnits()
-        /*this.#googleSetIntervalId = setInterval(() => {
-            this.makeGoogleJump()
-
-            this.#notify()
-        }, this.#settings.googleSettings.googleJumpInterval)*/
         this.#runGoogleJumpInterval()
         this.#notify()
     }
@@ -74,11 +70,12 @@ export class Game {
     }
 
     makeGoogleJump() {      //google сразу меняет позицию
+        if (this.#isGoogleRunAway) {
+            this.#google.points++
+        }
+        this.#checkPoints()
         this.#google.position = this.getRandomPosition([this.#google.position, this.#player1.position, this.#player2.position])
         //this.#google.points = this.#google.points + 1//TODO не работает подсчет баллов, у google считает всегда и позиция не меняется сразу, как его словили
-       /* if (this.#google.points >= this.#settings.googleSettings.googleWinPoints) {
-            this.stop()
-        }*/
     }
 
     #runGoogleJumpInterval() {  //планируем следующее изменение позиции google
@@ -86,6 +83,19 @@ export class Game {
             this.makeGoogleJump();
             this.#notify()
         }, this.#settings.googleSettings.googleJumpInterval);
+    }
+
+    #checkPoints(){
+        const units = ['player1', 'player2','google']
+        units.forEach(unit => {
+            if (this[unit].points >= this.#settings.googleSettings.googleWinPoints)
+            {
+                this.winner = this[unit]
+                console.log(this.winner)
+                this.stop()
+            }
+        })
+
     }
 
     movePlayer({playerNumber, direction}) {
@@ -128,15 +138,16 @@ export class Game {
 
         if (this['player' + playerNumber].position.equals(this.#google.position)) { //если игрок поймал гугла
             this['player' + playerNumber].points++                                  //увеличиваем ему очки
+            this.#isGoogleRunAway = false                                           //делаем false, чтоб очки google не считались
             this.makeGoogleJump()                                                   //google меняет позицию
             clearInterval(this.#googleSetIntervalId)                                //очищаем предыдущ интервал
             this.#runGoogleJumpInterval()                                           //планируем следующее изменение позиции google
         }
 
-        if (this['player' + playerNumber].points >= this.#settings.googleSettings.googleWinPoints) {
-            this.winner = 'player' + playerNumber
-            this.stop()
-        }
+        this.#checkPoints()
+
+        this.#isGoogleRunAway = true                                                //ставим default значение
+
         this.#notify()
     }
 
@@ -144,9 +155,6 @@ export class Game {
         this.#status = GameStatuses.WIN
         clearInterval(this.#googleSetIntervalId);
         this.#notify()
-        console.log('player1 ', this.player1.points)
-        console.log('player2 ',this.player2.points)
-        console.log('google ',this.google.points)
     }
 
     resume() {

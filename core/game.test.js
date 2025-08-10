@@ -340,7 +340,7 @@ describe('Game.move()', () => {
             yield new Position({x: 2, y: 2}); // player1
             yield new Position({x: 0, y: 0}); // player2  
             yield new Position({x: 1, y: 1}); // google
-        }();
+        } 
 
         game.getRandomPosition = (coordinates) => mockPositions.next().value;
         game.start();

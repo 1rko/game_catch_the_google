@@ -21,6 +21,10 @@ export class Controller {
         this.#view.onplayermove = ({playerNumber, direction}) => {
             this.#model.movePlayer({playerNumber, direction})
         }
+
+        this.#view.onresume = () => {
+            this.#model.resume()
+        }
     }
 
     init() {
